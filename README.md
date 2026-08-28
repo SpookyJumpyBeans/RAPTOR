@@ -5,10 +5,6 @@ pitch-detection libraries. Every block in the pipeline (FIR filtering, STFT, not
 frequency shifting, overlap-add resynthesis) is implemented directly from signals-and-systems
 fundamentals.
 
-Final project for **Signals and Systems**, University of Virginia — Spring 2026.
-
-**Authors:** Boyi Dai · Josh Webb · Luke Mauzy · Miles Woodcock
-
 ![Pitch correction staircase](figures/06_pitch_staircase_zoom.png)
 
 *Four seconds of the take. Blue is the singer's actual pitch drifting between notes; orange is where
