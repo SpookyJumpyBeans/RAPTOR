@@ -15,13 +15,14 @@ Final project for **Signals and Systems**, University of Virginia — Spring 202
 
 | | |
 |---|---|
-| Input (raw vocal take) | [`audio/input_pre_autotune.wav`](audio/input_pre_autotune.wav) |
+| Input (raw vocal take) | [`pre_autotune.wav`](pre_autotune.wav) |
 | After bandpass filtering | [`audio/original_bandpassed.wav`](audio/original_bandpassed.wav) |
 | **After pitch correction** | [`audio/autotuned_output.wav`](audio/autotuned_output.wav) |
 
 Test signal: a 24-second sung vocal take, 48 kHz, converted to mono.
 
-Open [`RAPTOR.ipynb`](RAPTOR.ipynb) to play the before/after clips inline next to the plots.
+The notebook renders inline audio players for each clip when you run it locally; the exported
+`.wav` files above are the same audio, committed so you can listen without running anything.
 
 ---
 
@@ -108,15 +109,16 @@ pip install -r requirements.txt
 jupyter notebook RAPTOR.ipynb
 ```
 
-Run the cells top to bottom. To try your own audio, drop a `.wav` beside the notebook and change
-`file_name` in Step 1.
+Run the cells top to bottom — `pre_autotune.wav` sits beside the notebook, so it works as-is. To
+try your own audio, drop a `.wav` in the same folder and change `file_name` in Step 1.
 
 ## Repository layout
 
 ```
-RAPTOR.ipynb                  full notebook with plots and playable audio
-audio/                        input, filtered, and pitch-corrected clips
-figures/                      exported plots from each pipeline stage
+RAPTOR.ipynb                  the full pipeline, cell by cell, with plots
+pre_autotune.wav              input audio the notebook reads by default
+audio/                        exported filtered and pitch-corrected clips
+figures/                      plots from each pipeline stage
 docs/project-proposal.pdf     original project proposal
 ```
 
