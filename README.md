@@ -1,0 +1,131 @@
+# RAPTOR — Recorded Audio Pitch Tracking and Optimal Retuning
+
+A from-scratch Autotune built in Python with NumPy only — no pitch-correction, filtering, or
+pitch-detection libraries. Every block in the pipeline (FIR filtering, STFT, note quantization,
+frequency shifting, overlap-add resynthesis) is implemented directly from signals-and-systems
+fundamentals.
+
+Final project for **Signals and Systems**, University of Virginia — Spring 2026.
+
+**Authors:** Boyi Dai · Josh Webb · Luke Mauzy · Miles Woodcock
+
+---
+
+## Demo
+
+| | |
+|---|---|
+| Input (raw vocal take) | [`audio/input_pre_autotune.wav`](audio/input_pre_autotune.wav) |
+| After bandpass filtering | [`audio/original_bandpassed.wav`](audio/original_bandpassed.wav) |
+| **After pitch correction** | [`audio/autotuned_output.wav`](audio/autotuned_output.wav) |
+
+Test signal: a 24-second sung vocal take, 48 kHz, converted to mono.
+
+Open [`RAPTOR.ipynb`](RAPTOR.ipynb) to play the before/after clips inline next to the plots.
+
+---
+
+## Pipeline
+
+```
+ .wav ──▶ mono ──▶ FFT ──▶ bandpass ──▶ STFT peak ──▶ nearest ──▶ frequency ──▶ overlap-add ──▶ .wav
+        normalize   survey    10–1500 Hz   pitch track    note       shift        resynthesis
+```
+
+### 1. Load and normalize
+16-bit PCM samples are rescaled to `[-1, 1]` by dividing by 2^15, and stereo is collapsed to mono
+by averaging channels.
+
+![Raw waveform](figures/01_raw_waveform.png)
+
+### 2. Whole-signal FFT
+A single `rfft` over the full take shows where the vocal energy actually lives and sets the filter
+cutoffs.
+
+![FFT spectrum](figures/02_fft_spectrum.png)
+
+### 3. Bandpass filter, built by convolution
+Rather than calling a filter-design routine, the filter is a **moving-average FIR kernel convolved
+with the signal**. A length-`fs/f_c` box filter is a lowpass at roughly `f_c`, so subtracting a
+10 Hz lowpass from a 1500 Hz lowpass yields a 10–1500 Hz bandpass — enough to strip DC drift and
+room rumble below, and hiss and upper harmonics above, without touching the fundamental.
+
+![Bandpass filter](figures/03_bandpass_filter.png)
+
+### 4. Pitch tracking via STFT
+The signal is windowed at `fs/10` = 4800 samples (0.1 s), giving **10 Hz bin spacing**, with a hop
+of `window/8` — **87.5% overlap**, dense enough to follow vibrato and note transitions without
+smearing. Per frame, the pitch estimate is the argmax of the FFT magnitude; frames whose peak falls
+outside the passband are marked `NaN` and passed through untouched, so silence and breaths are not
+"corrected" into noise.
+
+![Detected pitch](figures/04_detected_pitch.png)
+
+### 5. Quantize to the nearest note
+A four-octave equal-temperament scale (MIDI 48–95, C3–B6) is generated from
+`f = 440 · 2^((m − 69)/12)`, and each detected pitch snaps to the nearest entry by absolute
+frequency distance.
+
+![Detected vs target](figures/05_detected_vs_target.png)
+
+### 6. Correct the pitch, then resynthesize
+Each frame is multiplied by a cosine at the **difference** between target and detected frequency —
+amplitude modulation used as a frequency shift, the same property the course covers as the
+modulation theorem. Frames are windowed with a triangular envelope and summed back with overlap-add;
+that envelope is what removed the frame-boundary clicking present in earlier versions. The output is
+peak-normalized.
+
+---
+
+## Results
+
+- Detected pitch carries at most **±5 Hz** of quantization error — half of one 10 Hz STFT bin — so
+  the correction lands inside the ±5 Hz accuracy target set in the
+  [project proposal](docs/project-proposal.pdf).
+- Correction runs offline over a 24 s take; the pipeline is frame-based, so it maps cleanly onto a
+  streaming implementation.
+- The characteristic "snapped to the grid" Autotune sound is audible in the output clip.
+
+## Limitations and next steps
+
+Honest accounting of what this does and does not do:
+
+- **The shift is linear, not harmonic.** Multiplying by a cosine shifts every frequency component by
+  the same number of Hz, whereas a true pitch shift scales them all by the same *ratio*. Harmonic
+  ratios are therefore not preserved, which is a real part of why the output has a metallic timbre.
+  A phase-vocoder or PSOLA resynthesis would fix this and is the obvious next step.
+- **Argmax pitch detection picks the loudest partial, not the fundamental.** On takes where a
+  harmonic dominates, the tracker octave-jumps. Autocorrelation or a harmonic-product spectrum would
+  be more robust.
+- **Ring modulation produces a mirror sideband** that the bandpass does not fully suppress.
+- **Offline only.** The name says real-time; the implementation is frame-by-frame batch processing.
+- **10 Hz bin spacing is coarse at low pitches**, where adjacent semitones are under 10 Hz apart.
+
+## Running it
+
+```bash
+pip install -r requirements.txt
+jupyter notebook RAPTOR.ipynb
+```
+
+Run the cells top to bottom. To try your own audio, drop a `.wav` beside the notebook and change
+`file_name` in Step 1.
+
+## Repository layout
+
+```
+RAPTOR.ipynb                  full notebook with plots and playable audio
+audio/                        input, filtered, and pitch-corrected clips
+figures/                      exported plots from each pipeline stage
+docs/project-proposal.pdf     original project proposal
+```
+
+## Concepts used
+
+Convolution · FIR filter design · DFT/FFT · short-time Fourier transform · time–frequency resolution
+tradeoff · amplitude modulation and the modulation theorem · windowing and overlap-add ·
+equal-temperament tuning
+
+## License
+
+MIT — see [LICENSE](LICENSE).
