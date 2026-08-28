@@ -9,6 +9,11 @@ Final project for **Signals and Systems**, University of Virginia — Spring 202
 
 **Authors:** Boyi Dai · Josh Webb · Luke Mauzy · Miles Woodcock
 
+![Pitch correction staircase](figures/06_pitch_staircase_zoom.png)
+
+*Four seconds of the take. Blue is the singer's actual pitch drifting between notes; orange is where
+the system moves it. Grey lines are the equal-temperament note grid.*
+
 ---
 
 ## Demo
@@ -80,6 +85,14 @@ peak-normalized.
 
 ## Results
 
+![Spectrogram before and after](figures/07_spectrogram_before_after.png)
+
+The same four seconds in the frequency domain. Before correction, the harmonic stack slides
+continuously as the singer moves between notes; after, the partials hold flat in steps. The faint
+vertical striping in the lower panel is the frame boundaries of the overlap-add, and the harmonic
+spacing no longer stays proportional — both consequences of the linear frequency shift described
+below.
+
 - Detected pitch carries at most **±5 Hz** of quantization error — half of one 10 Hz STFT bin — so
   the correction lands inside the ±5 Hz accuracy target set in the
   [project proposal](docs/project-proposal.pdf).
@@ -119,6 +132,7 @@ RAPTOR.ipynb                  the full pipeline, cell by cell, with plots
 pre_autotune.wav              input audio the notebook reads by default
 audio/                        exported filtered and pitch-corrected clips
 figures/                      plots from each pipeline stage
+tools/make_figures.py         regenerates figures 06-07 from the committed audio
 docs/project-proposal.pdf     original project proposal
 ```
 
