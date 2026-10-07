@@ -1,10 +1,10 @@
-# RAPTOR — Recorded Audio Pitch Tracking and Optimal Retuning
+# RAPTOR: Recorded Audio Pitch Tracking and Optimal Retuning
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
 
-A from-scratch Autotune built in Python with NumPy only — no pitch-correction, filtering, or
+A from-scratch Autotune built in Python with NumPy only: no pitch-correction, filtering, or
 pitch-detection libraries. Every block in the pipeline (FIR filtering, STFT, note quantization,
 frequency shifting, overlap-add resynthesis) is implemented directly from signals-and-systems
 fundamentals.
@@ -53,14 +53,14 @@ cutoffs.
 ### 3. Bandpass filter, built by convolution
 Rather than calling a filter-design routine, the filter is a **moving-average FIR kernel convolved
 with the signal**. A length-`fs/f_c` box filter is a lowpass at roughly `f_c`, so subtracting a
-10 Hz lowpass from a 1500 Hz lowpass yields a 10–1500 Hz bandpass — enough to strip DC drift and
+10 Hz lowpass from a 1500 Hz lowpass yields a 10–1500 Hz bandpass, enough to strip DC drift and
 room rumble below, and hiss and upper harmonics above, without touching the fundamental.
 
 ![Bandpass filter](figures/03_bandpass_filter.png)
 
 ### 4. Pitch tracking via STFT
 The signal is windowed at `fs/10` = 4800 samples (0.1 s), giving **10 Hz bin spacing**, with a hop
-of `window/8` — **87.5% overlap**, dense enough to follow vibrato and note transitions without
+of `window/8`, or **87.5% overlap**, dense enough to follow vibrato and note transitions without
 smearing. Per frame, the pitch estimate is the argmax of the FFT magnitude; frames whose peak falls
 outside the passband are marked `NaN` and passed through untouched, so silence and breaths are not
 "corrected" into noise.
@@ -75,7 +75,7 @@ frequency distance.
 ![Detected vs target](figures/05_detected_vs_target.png)
 
 ### 6. Correct the pitch, then resynthesize
-Each frame is multiplied by a cosine at the **difference** between target and detected frequency —
+Each frame is multiplied by a cosine at the **difference** between target and detected frequency:
 amplitude modulation used as a frequency shift, the same property the course covers as the
 modulation theorem. Frames are windowed with a triangular envelope and summed back with overlap-add;
 that envelope is what removed the frame-boundary clicking present in earlier versions. The output is
@@ -90,10 +90,10 @@ peak-normalized.
 The same four seconds in the frequency domain. Before correction, the harmonic stack slides
 continuously as the singer moves between notes; after, the partials hold flat in steps. The faint
 vertical striping in the lower panel is the frame boundaries of the overlap-add, and the harmonic
-spacing no longer stays proportional — both consequences of the linear frequency shift described
+spacing no longer stays proportional. Both are consequences of the linear frequency shift described
 below.
 
-- Detected pitch carries at most **±5 Hz** of quantization error — half of one 10 Hz STFT bin — so
+- Detected pitch carries at most **±5 Hz** of quantization error (half of one 10 Hz STFT bin), so
   the correction lands inside the ±5 Hz accuracy target set in the
   [project proposal](docs/project-proposal.pdf).
 - Correction runs offline over a 24 s take; the pipeline is frame-based, so it maps cleanly onto a
@@ -122,7 +122,7 @@ pip install -r requirements.txt
 jupyter notebook RAPTOR.ipynb
 ```
 
-Run the cells top to bottom — `pre_autotune.wav` sits beside the notebook, so it works as-is. To
+Run the cells top to bottom. `pre_autotune.wav` sits beside the notebook, so it works as-is. To
 try your own audio, drop a `.wav` in the same folder and change `file_name` in Step 1.
 
 ## Repository layout
@@ -138,10 +138,10 @@ docs/project-proposal.pdf     original project proposal
 
 ## Concepts used
 
-Convolution · FIR filter design · DFT/FFT · short-time Fourier transform · time–frequency resolution
+Convolution · FIR filter design · DFT/FFT · short-time Fourier transform · time-frequency resolution
 tradeoff · amplitude modulation and the modulation theorem · windowing and overlap-add ·
 equal-temperament tuning
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
