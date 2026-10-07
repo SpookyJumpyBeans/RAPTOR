@@ -1,5 +1,9 @@
 # RAPTOR — Recorded Audio Pitch Tracking and Optimal Retuning
 
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
+
 A from-scratch Autotune built in Python with NumPy only — no pitch-correction, filtering, or
 pitch-detection libraries. Every block in the pipeline (FIR filtering, STFT, note quantization,
 frequency shifting, overlap-add resynthesis) is implemented directly from signals-and-systems
